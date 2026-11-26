@@ -182,6 +182,8 @@ table.ct thead th:nth-child(-n+3){z-index:8}
 .sh th{position:static;background:#0e3b6e;color:#fff;padding:1.8mm 2mm;border:.2mm solid #0e3b6e;font-size:10pt}
 .sh td{padding:1.7mm 2mm;border:.2mm solid #cfdaea;background:#fff!important;text-align:center}
 .sh td.l{text-align:left}
+.sh td.dc{padding:1.2mm 2mm}.sh td.dc b{display:block;font-size:11pt}.dts{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:3px}.dts i{font-style:normal;font-size:9pt;font-weight:700;min-width:22px;padding:1px 5px;border-radius:6px;line-height:1.35}.dts i.p{background:#dcfce7;color:#146c3a;border:1px solid #9fd8b4}.dts i.a{background:#fee2e2;color:#a11a1a;border:1px solid #f0aaaa}
+
 .dates{display:flex;flex-wrap:wrap;gap:1mm}
 .dates i{font-style:normal;font-size:8.6pt;padding:.7mm 1.6mm;border-radius:1.2mm;border:.2mm solid;line-height:1.25}
 .dates i.P{background:#e6f7ec;border-color:#9ad6b0;color:#146c3a}
@@ -655,6 +657,7 @@ function searchView(text){
 }
 
 /* ============================ student A4 report ============================ */
+function dchips(a,c){a=a.slice().sort(function(x,y){return x-y;});return a.length?'<div class="dts">'+a.map(function(d){return '<i class="'+c+'">'+d+'</i>';}).join('')+'</div>':'';}
 async function studentView(key,back,sq){
   var a=key.split('|'),batch=a[0],faculty=a[1],roll=a[2];
   var list=rows.filter(function(r){return r.batch===batch&&r.faculty===faculty&&String(r.roll)===roll;});
@@ -664,7 +667,7 @@ async function studentView(key,back,sq){
   var pr=0,ab=0,byC={},byM={};
   list.forEach(function(r){var P=r.status==='Present',A=r.status==='Absent';if(P)pr++;if(A)ab++;
     var ck=r.department+'|'+r.section,c=byC[ck]||(byC[ck]={d:r.department,s:r.section,p:0,a:0});if(P)c.p++;if(A)c.a++;
-    var mk=r.class_date.slice(0,7),m=byM[mk]||(byM[mk]={k:mk,p:0,a:0});if(P)m.p++;if(A)m.a++;});
+    var mk=r.class_date.slice(0,7),m=byM[mk]||(byM[mk]={k:mk,p:0,a:0,pd:[],ad:[]});var dn=parseInt(r.class_date.slice(8,10),10);if(P){m.p++;m.pd.push(dn);}if(A){m.a++;m.ad.push(dn);}});
   var p=pct(pr,ab),status=p===null?'—':p>=TH?'Collegiate':'Non-Collegiate';
   var dates=list.slice().sort(function(x,y){return x.class_date<y.class_date?-1:1;});
   var tch=[];
@@ -682,7 +685,7 @@ async function studentView(key,back,sq){
    (hasFather?'<div><span>বাবার নাম</span><b>'+esc(meta.fname||'—')+'</b></div><div><span>বাবার মোবাইল</span><b>'+esc(meta.fmobile||'—')+contactBtns(meta.fmobile)+'</b></div>':'')+'</div>'+
    '<div class="sh-sum"><div class="a"><b>'+(pr+ab)+'</b><span>মোট ক্লাস</span></div><div class="b"><b style="color:#146c3a">'+pr+'</b><span>উপস্থিত</span></div><div class="c"><b style="color:#a11a1a">'+ab+'</b><span>অনুপস্থিত</span></div><div class="d"><b>'+(p===null?'-':p+'%')+'</b><span>'+status+'</span></div><div class="e"><b>'+(mk===''?'-':mk+'/5')+'</b><span>হাজিরার মার্ক</span></div></div>'+
    '<div class="sh-t">মাসভিত্তিক হাজিরা</div><table><tr><th>মাস</th><th>ক্লাস</th><th>Present</th><th>Absent</th><th>%</th></tr>'+
-   rowsM.map(function(m){var d=parseIso(m.k+'-01');return '<tr><td class="l">'+MONTHS_BN[d.getMonth()]+' '+d.getFullYear()+'</td><td>'+(m.p+m.a)+'</td><td>'+m.p+'</td><td>'+m.a+'</td><td>'+(pct(m.p,m.a)===null?'':pct(m.p,m.a)+'%')+'</td></tr>';}).join('')+'</table>'+
+   rowsM.map(function(m){var d=parseIso(m.k+'-01');return '<tr><td class="l">'+MONTHS_BN[d.getMonth()]+' '+d.getFullYear()+'</td><td>'+(m.p+m.a)+'</td><td class="dc"><b>'+m.p+'</b>'+dchips(m.pd,'p')+'</td><td class="dc"><b>'+m.a+'</b>'+dchips(m.ad,'a')+'</td><td>'+(pct(m.p,m.a)===null?'':pct(m.p,m.a)+'%')+'</td></tr>';}).join('')+'</table>'+
    '<div class="sh-fill"></div>'+
    '<div class="sh-foot"><div>প্রস্তুতের সময়: '+nowText()+'<br>Collegiate সীমা: '+TH+'%</div><div class="sig"><div class="ln"></div><b>'+esc(PRINCIPAL)+'</b></div></div></div></div>';
   page('<div class="bar no-print"><div class="l"><button class="btn sm ghost" id="back">← ফিরে যান</button></div><div class="r"><button class="btn sm" id="sp">🖨️ Print (A4)</button></div></div>'+sheet,lastSearch,'');
